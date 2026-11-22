@@ -14,6 +14,16 @@ namespace Weather.Classes
     {
         private static readonly HttpClient client = new HttpClient();
 
+        public static async Task<GeoLocation> GetCoordinates(string city)
+        {
+            string url = "https://geocoding-api.open-meteo.com/v1/search?name=" + Uri.EscapeDataString(city) + "&count=1&language=ru&format=json";
+            string json = await client.GetStringAsync(url);
+            GeoResponse response = JsonConvert.DeserializeObject<GeoResponse>(json);
+            if (response.Results == null || response.Results.Count == 0)
+                return null;
+            return response.Results[0];
+        }
+
         public static async Task<List<WeatherRow>> GetForecast(double latitude, double longitude)
         {
             string url = "https://api.open-meteo.com/v1/forecast" +
